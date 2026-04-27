@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Control de Jornadas</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+
+    :root {
+      --negro     : #111111;
+      --negro2    : #1c1c1c;
+      --rojo      : #cc0000;
+      --rojo-hover: #aa0000;
+      --rojo-lt   : #fff0f0;
+      --rojo-bd   : #ffcccc;
+      --blanco    : #ffffff;
+      --gris-bg   : #f4f4f4;
+      --gris-borde: #dddddd;
+      --gris-texto: #666666;
+      --verde     : #1a7a3c;
+      --verde-lt  : #edfaf3;
+      --verde-bd  : #a3d9b8;
+      --radius    : 10px;
+      --sombra    : 0 2px 16px rgba(0,0,0,.10);
+      --font      : 'Inter', system-ui, sans-serif;
+      --mono      : 'DM Mono', monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100vh;
+      background: var(--gris-bg);
+      font-family: var(--font);
+      color: var(--negro);
+      font-size: 15px;
+    }
+
+    .app {
+      max-width: 460px;
+      margin: 0 auto;
+      padding: 0 16px 48px;
+    }
+
+    .header {
+      background: var(--negro);
+      margin: 0 -16px;
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+
+    .header-logo img {
+      height: 44px;
+      width: auto;
+      display: block;
+    }
+
+    .header-logo-text {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--blanco);
+      letter-spacing: .02em;
+      display: none;
+    }
+
+    .header-clock {
+      text-align: right;
+    }
+    .clock-time {
+      font-family: var(--mono);
+      font-size: 22px;
+      font-weight: 500;
+      color: var(--rojo);
+      line-height: 1;
+    }
+    .clock-date {
+      font-size: 11px;
+      color: #888888;
+      margin-top: 3px;
+      font-family: var(--mono);
+    }
+
+    .card {
+      background: var(--blanco);
+      border-radius: var(--radius);
+      box-shadow: var(--sombra);
+      padding: 24px;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      color: var(--gris-texto);
+      margin-bottom: 18px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--rojo);
+      display: inline-block;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--gris-texto);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+    .field input {
+      width: 100%;
+      padding: 13px 14px;
+      border: 1.5px solid var(--gris-borde);
+      border-radius: var(--radius);
+      font-family: var(--font);
+      font-size: 15px;
+      color: var(--negro);
+      background: var(--gris-bg);
+      outline: none;
+      transition: border-color .2s, box-shadow .2s, background .2s;
+    }
+    .field input:focus {
+      border-color: var(--rojo);
+      box-shadow: 0 0 0 3px rgba(204,0,0,.10);
+      background: var(--blanco);
+    }
+    .field input::placeholder { color: #bbbbbb; }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .btn {
+      padding: 15px 10px;
+      border: none;
+      border-radius: var(--radius);
+      font-family: var(--font);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform .1s, opacity .2s, box-shadow .2s;
+      letter-spacing: .01em;
+    }
+    .btn:active:not(:disabled) { transform: scale(.97); }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+
+    .btn-entrada {
+      background: var(--negro);
+      color: var(--blanco);
+      box-shadow: 0 3px 10px rgba(0,0,0,.25);
+    }
+    .btn-entrada:hover:not(:disabled) {
+      background: #333333;
+      box-shadow: 0 4px 16px rgba(0,0,0,.35);
+    }
+
+    .btn-salida {
+      background: var(--rojo);
+      color: var(--blanco);
+      box-shadow: 0 3px 10px rgba(204,0,0,.30);
+    }
+    .btn-salida:hover:not(:disabled) {
+      background: var(--rojo-hover);
+      box-shadow: 0 4px 16px rgba(204,0,0,.40);
+    }
+
+    .result {
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.55;
+      margin-top: 16px;
+      display: none;
+      animation: slideUp .25s ease;
+    }
+    .result.show  { display: block; }
+    .result.ok    { background: var(--verde-lt); border: 1.5px solid var(--verde-bd); color: #14532d; }
+    .result.err   { background: var(--rojo-lt);  border: 1.5px solid var(--rojo-bd);  color: #7f1d1d; }
+    .result.carga { background: #f0f0f0; border: 1.5px solid #cccccc; color: var(--gris-texto); }
+
+    @keyframes slideUp {
+      from { opacity:0; transform:translateY(6px); }
+      to   { opacity:1; transform:none; }
+    }
+
+    .spinner {
+      width: 15px; height: 15px;
+      border: 2.5px solid rgba(255,255,255,.35);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: girar .65s linear infinite;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    @keyframes girar { to { transform: rotate(360deg); } }
+
+    .config-bar {
+      background: #fff8e1;
+      border: 1.5px solid #ffc107;
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      font-size: 13px;
+      color: #5d4037;
+      margin-bottom: 16px;
+      display: none;
+      line-height: 1.5;
+    }
+    .config-bar.show { display: block; }
+
+    .instrucciones {
+      font-size: 13.5px;
+      color: var(--gris-texto);
+      line-height: 1.7;
+    }
+    .instrucciones .paso {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 12px;
+      align-items: flex-start;
+    }
+    .instrucciones .paso:last-child { margin-bottom: 0; }
+    .num {
+      background: var(--rojo);
+      color: white;
+      font-size: 11px;
+      font-weight: 700;
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .footer-bar {
+      background: var(--negro);
+      margin: 0 -16px;
+      padding: 10px 24px;
+      text-align: center;
+      font-size: 11px;
+      color: #555555;
+      font-family: var(--mono);
+      margin-top: 8px;
+    }
+
+    @media (max-width: 400px) {
+      .clock-time { font-size: 18px; }
+      .header-logo img { height: 36px; }
+    }
+
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <div class="header">
+    <div class="header-logo">
+      <img src="Logo.png" alt="Logo"
+           onerror="this.style.display='none'; document.querySelector('.header-logo-text').style.display='block'"/>
+      <span class="header-logo-text">WORKTRACK</span>
+    </div>
+    <div class="header-clock">
+      <div class="clock-time" id="clock-time">00:00:00</div>
+      <div class="clock-date" id="clock-date">—</div>
+    </div>
+  </div>
+
+  <div class="config-bar" id="config-bar">
+    ⚠️ La app no está conectada al servidor. Abre <strong>index.html</strong> en VS Code y pega tu URL en <code>SCRIPT_URL</code>.
+  </div>
+
+  <div class="card">
+    <span class="card-title">Datos del empleado</span>
+
+    <div class="field">
+      <label for="nombre">Nombre completo *</label>
+      <input type="text" id="nombre" placeholder="Ej. Ana María López" autocomplete="off"/>
+    </div>
+    <div class="field">
+      <label for="cedula">Cédula / ID *</label>
+      <input type="text" id="cedula" placeholder="Ej. 1000123456" inputmode="numeric" autocomplete="off"/>
+    </div>
+    <div class="field">
+      <label for="area">Área / Cargo</label>
+      <input type="text" id="area" placeholder="Ej. Conductores · Logistica · "/>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-entrada" id="btn-entrada">▶ Entrada</button>
+      <button class="btn btn-salida"  id="btn-salida">■ Salida</button>
+    </div>
+
+    <div class="result" id="result"></div>
+  </div>
+
+  <div class="card">
+    <span class="card-title">¿Cómo registrarse?</span>
+    <div class="instrucciones">
+      <div class="paso">
+        <div class="num">1</div>
+        <div>Ingresa tu <strong>nombre</strong> y <strong>cédula</strong> al llegar.</div>
+      </div>
+      <div class="paso">
+        <div class="num">2</div>
+        <div>Toca <strong>Entrada</strong> — verás un mensaje de confirmación.</div>
+      </div>
+      <div class="paso">
+        <div class="num">3</div>
+        <div>Al terminar, ingresa los mismos datos y toca <strong>Salida</strong>.</div>
+      </div>
+      <div class="paso">
+        <div class="num">4</div>
+        <div>Tus horas trabajadas y extras quedan en el registro automáticamente.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-bar">
+    EJM2026 · Todos los derechos reservados
+  </div>
+
+</div>
+
+<script>
+
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwZzduame1OaJdQRLEitwUah2XbbYU2w6U8gRNOhX3vyL24hJGw1l8YlDq8N8dxVCHzFw/exec';
+
+if (SCRIPT_URL.includes('PEGA-AQUI')) {
+  document.getElementById('config-bar').classList.add('show');
+}
+
+function actualizarReloj() {
+  const ahora = new Date();
+
+  const h = String(ahora.getHours()).padStart(2,'0');
+  const m = String(ahora.getMinutes()).padStart(2,'0');
+  const s = String(ahora.getSeconds()).padStart(2,'0');
+  document.getElementById('clock-time').textContent = h + ':' + m + ':' + s;
+
+  const dias   = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+  const meses  = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  const fechaTxt = dias[ahora.getDay()] + ' ' +
+                   ahora.getDate() + ' ' +
+                   meses[ahora.getMonth()] + ' ' +
+                   ahora.getFullYear();
+  document.getElementById('clock-date').textContent = fechaTxt;
+}
+actualizarReloj();
+setInterval(actualizarReloj, 1000);
+
+function mostrarResultado(msg, tipo) {
+  const el = document.getElementById('result');
+  el.innerHTML  = msg;
+  el.className  = 'result show ' + tipo;
+  clearTimeout(el._t);
+  if (tipo !== 'carga') {
+    el._t = setTimeout(() => el.classList.remove('show'), 7000);
+  }
+}
+
+async function enviar(accion) {
+  const nombre = document.getElementById('nombre').value.trim();
+  const cedula = document.getElementById('cedula').value.trim();
+  const area   = document.getElementById('area').value.trim() || 'Sin área';
+
+  if (!nombre || !cedula) {
+    mostrarResultado('⚠️ Nombre y Cédula son obligatorios.', 'err');
+    return;
+  }
+
+  if (SCRIPT_URL.includes('PEGA-AQUI')) {
+    mostrarResultado('⚠️ La app no está configurada. Contacta al administrador.', 'err');
+    return;
+  }
+
+  const btnE = document.getElementById('btn-entrada');
+  const btnS = document.getElementById('btn-salida');
+  btnE.disabled = btnS.disabled = true;
+  btnE.innerHTML = accion === 'entrada'
+    ? '<span class="spinner"></span> Guardando…'
+    : '▶ Entrada';
+  btnS.innerHTML = accion === 'salida'
+    ? '<span class="spinner"></span> Guardando…'
+    : '■ Salida';
+
+  mostrarResultado('Enviando registro…', 'carga');
+
+  try {
+    const res  = await fetch(SCRIPT_URL, {
+      method : 'POST',
+      headers: { 'Content-Type': 'text/plain' },
+      body   : JSON.stringify({ accion, nombre, cedula, area }),
+    });
+    const data = await res.json();
+
+    mostrarResultado(data.mensaje, data.ok ? 'ok' : 'err');
+
+    if (data.ok) {
+      document.getElementById('nombre').value = '';
+      document.getElementById('cedula').value = '';
+      document.getElementById('area').value   = '';
+      document.getElementById('nombre').focus();
+    }
+
+  } catch (err) {
+    mostrarResultado('❌ Error de conexión. Verifica tu internet e intenta de nuevo.', 'err');
+  } finally {
+    btnE.disabled = btnS.disabled = false;
+    btnE.innerHTML = '▶ Entrada';
+    btnS.innerHTML = '■ Salida';
+  }
+}
+
+document.getElementById('btn-entrada').addEventListener('click', () => enviar('entrada'));
+document.getElementById('btn-salida').addEventListener('click',  () => enviar('salida'));
+
+document.getElementById('cedula').addEventListener('keydown', e => {
+  if (e.key === 'Enter') document.getElementById('area').focus();
+});
+document.getElementById('area').addEventListener('keydown', e => {
+  if (e.key === 'Enter') enviar('entrada');
+});
+</script>
+</body>
+</html>
